@@ -112,6 +112,13 @@ export default function RootLayout({ children }) {
     <html lang="ar" dir="rtl" suppressHydrationWarning className={amiriQuran.variable}>
       <head>
         <meta name="mobile-web-app-capable" content="yes" />
+        <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-MW8JZWSH"></script>
+        <script>
+          window.dataLayer = window.dataLayer || [];
+          function gtag(){dataLayer.push(arguments);}
+          gtag('js', new Date());
+        </script>
+
       </head>
       <body className="min-h-screen bg-slate-50 text-slate-900 antialiased relative flex flex-col">
         <LanguageProvider>
