@@ -1,6 +1,7 @@
 // src/app/layout.js
 import "./globals.css";
 import Image from "next/image";
+import Script from "next/script";
 import { AuthProvider } from "@/context/AuthContext";
 import { LanguageProvider } from "@/context/LanguageContext";
 import Navbar from "@/components/Navbar";
@@ -15,7 +16,7 @@ const amiriQuran = Amiri_Quran({
   variable: "--font-amiri-quran",
 });
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://hisaja.site";
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://hisaja.com";
 
 export const metadata = {
   metadataBase: new URL(siteUrl),
@@ -53,11 +54,9 @@ export const metadata = {
   },
   icons: {
     icon: [
-      { url: "/favicon.png", sizes: "any" },
       { url: "/icons/icon-192x192.png", sizes: "192x192", type: "image/png" },
       { url: "/icons/icon-512x512.png", sizes: "512x512", type: "image/png" },
     ],
-    shortcut: "/favicon.png",
     apple: [
       { url: "/icons/icon-192x192.png", sizes: "192x192", type: "image/png" },
     ],
@@ -73,7 +72,7 @@ export const metadata = {
       "تطبيق القرآن الكريم المتكامل: استماع متواصل، وضع تكرار الآيات للتحفيظ، وقراءة صفحات المصحف كاملة بدون اتصال بالإنترنت.",
     images: [
       {
-        url: "/images/og-cover.webp",
+        url: "/images/og-cover.png",
         width: 1200,
         height: 630,
         alt: "HiSaja Quran Platform",
@@ -85,7 +84,7 @@ export const metadata = {
     title: "HiSaja | منصة القرآن الكريم",
     description:
       "استمع واقرأ واحفظ القرآن الكريم مع أوضاع متعددة تشمل المصحف المقروء أوفلاين والمراجع الذكي.",
-    images: ["/images/og-cover.webp"],
+    images: ["/images/og-cover.png"],
   },
   robots: {
     index: true,
@@ -104,30 +103,40 @@ export const viewport = {
   themeColor: "#0f172a",
   width: "device-width",
   initialScale: 1,
-  maximumScale: 5, // السماح بالتكبير المريح لصفحات المصحف
+  maximumScale: 5,
 };
 
 export default function RootLayout({ children }) {
+  // معرف Google Analytics (إذا كنت تستخدمه)
+  const gaId = process.env.NEXT_PUBLIC_GA_ID;
+
   return (
     <html lang="ar" dir="rtl" suppressHydrationWarning className={amiriQuran.variable}>
       <head>
         <meta name="mobile-web-app-capable" content="yes" />
-        <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-MW8JZWSH"></script>
-        {`
-        <script>
-          window.dataLayer = window.dataLayer || [];
-          function gtag(){dataLayer.push(arguments);}
-          gtag('js', new Date());
-        </script>
-        `}
-
+        {/* إذا كان لديك كود Google Analytics مضمن، استخدمه بهذه الطريقة الصحيحة: */}
+        {gaId && (
+          <>
+            <Script
+              src={`https://www.googletagmanager.com/gtag/js?id=${gaId}`}
+              strategy="afterInteractive"
+            />
+            <Script id="google-analytics" strategy="afterInteractive">
+              {`
+                window.dataLayer = window.dataLayer || [];
+                function gtag(){dataLayer.push(arguments);}
+                gtag('js', new Date());
+                gtag('config', '${gaId}');
+              `}
+            </Script>
+          </>
+        )}
       </head>
       <body className="min-h-screen bg-slate-50 text-slate-900 antialiased relative flex flex-col">
         <LanguageProvider>
           <AuthProvider>
             <span className="pointer-events-none fixed h-full w-full left-0 top-0 bg-[#becfd9] flex justify-center items-center overflow-hidden z-0">
-              {/* Static background image for mobile/tablet */}
-              <div className="relative w-full h-full">
+              <div className="relative w-full h-full lg:hidden">
                 <Image
                   src="/images/bg.png"
                   alt="Background"
@@ -135,6 +144,10 @@ export default function RootLayout({ children }) {
                   priority
                   className="object-cover"
                 />
+              </div>
+
+              <div className="hidden lg:contents">
+                <VideoSlider />
               </div>
 
               <span className="absolute h-full w-full top-0 left-0 bg-gradient-to-t from-slate-400/60 to-slate-400/0 bggr"></span>
@@ -146,7 +159,6 @@ export default function RootLayout({ children }) {
               {children}
             </main>
 
-            {/* PWA installation banner listener */}
             <InstallPrompt />
           </AuthProvider>
         </LanguageProvider>

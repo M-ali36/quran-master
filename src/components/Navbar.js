@@ -1,6 +1,7 @@
+// src/components/Navbar.jsx
 "use client";
 
-import { useState, useRef, useEffect, useCallback } from "react";
+import { useState, useRef, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
@@ -22,7 +23,16 @@ export default function Navbar() {
 
   const currentMode = appData?.playerType || "default";
 
-  // Check online/offline network status and auto-fallback to default mode
+  // استخدام المراجع لتفادي تغيير حجم dependency array وحلقات إعادة الريندر
+  const updateAppDataRef = useRef(updateAppData);
+  const currentModeRef = useRef(currentMode);
+
+  useEffect(() => {
+    updateAppDataRef.current = updateAppData;
+    currentModeRef.current = currentMode;
+  }, [updateAppData, currentMode]);
+
+  // فحص الشبكة مع تثبيت مصفوفة الاعتماديات الفارغة لحماية قواعد الـ Hooks
   useEffect(() => {
     if (typeof window === "undefined") return;
 
@@ -31,27 +41,21 @@ export default function Navbar() {
     const handleOnline = () => setIsOnline(true);
     const handleOffline = () => {
       setIsOnline(false);
-      // Auto fallback to default mode if active mode requires internet connection
-      if (currentMode === "teacher" || currentMode === "reviewer") {
-        updateAppData({ playerType: "default" });
+      if (currentModeRef.current === "teacher" || currentModeRef.current === "reviewer") {
+        updateAppDataRef.current?.({ playerType: "default" });
       }
     };
 
     window.addEventListener("online", handleOnline);
     window.addEventListener("offline", handleOffline);
 
-    // Initial check on mount
-    if (!navigator.onLine && (currentMode === "teacher" || currentMode === "reviewer")) {
-      updateAppData({ playerType: "default" });
-    }
-
     return () => {
       window.removeEventListener("online", handleOnline);
       window.removeEventListener("offline", handleOffline);
     };
-  }, [currentMode, updateAppData]);
+  }, []);
 
-  // Close dropdowns on outside click or Escape key
+  // إغلاق القوائم عند النقر خارجها أو الضغط على Escape
   useEffect(() => {
     function handleClickOutside(event) {
       if (menuRef.current && !menuRef.current.contains(event.target)) {
@@ -223,7 +227,6 @@ export default function Navbar() {
                         </div>
                       </div>
 
-                      {/* Online-only tag indicator */}
                       {isDisabled && (
                         <span className="shrink-0 px-2 py-0.5 text-[9px] font-bold rounded-md bg-amber-100/90 text-amber-800 border border-amber-200/70">
                           {isRtl ? "يتطلب اتصالاً" : "Online Only"}
@@ -327,9 +330,7 @@ export default function Navbar() {
                 </div>
               )}
             </div>
-          ) : (
-            <></>
-          )}
+          ) : null}
         </div>
       </div>
     </header>
